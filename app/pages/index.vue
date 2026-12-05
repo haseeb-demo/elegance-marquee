@@ -1,290 +1,80 @@
 <script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+
 definePageMeta({
   colorMode: 'light'
 })
 
-// Business Data (Single Source of Truth)
-const business = {
-  title: 'Elegance Marquee',
-  category: 'Wedding venue',
-  categories: ['Wedding venue'],
-  description: '',
-  status: '',
-  price_range: '',
-  phone: '+92 342 9292290',
-  web_site: '',
-  address: 'Missile Chowk, Beside KRL Community Hall Marquee Zone, Service Road W, Islamabad Expy, Islamabad, 45720, Pakistan',
-  complete_address: {
-    street: 'Missile Chowk, Beside KRL Community Hall Marquee Zone, Service Road W, Islamabad Expy',
-    city: 'Islamabad',
-    postal_code: '45720',
-    state: '',
-    country: 'PK',
-    borough: ''
+const { data: live } = await useFetch('/api/info.json', {
+  default: () => null
+})
+
+// Single data source fallback
+const b = computed(() => live.value || {
+  longitude: 73.1130752,
+  input_id: "b09dfddb-0f64-449d-9b76-9730c779daed",
+  link: "https://www.google.com/maps/place/Elegance+Marquee/data=!4m7!3m6!1s0x38dfeb2b1bc1f3e9:0x30606eab52136e4f!8m2!3d33.6234741!4d73.1130752!16s%2Fg%2F11p62313r1!19sChIJ6fPBGyvr3zgRT24TUqtuYDA?authuser=0&hl=en&g_ep=EgoyMDI2MTIwMS4wIJJjKgBIAVAD&rclk=1",
+  cid: "3485907793680232015",
+  title: "Elegance Marquee",
+  categories: ["Wedding venue"],
+  category: "Wedding venue",
+  address: "Missile Chowk, Beside KRL Community Hall Marquee Zone, Service Road W, Islamabad Expy, Islamabad, 45720, Pakistan",
+  open_hours: {
+    Friday: ["10 AM–11 PM"],
+    Monday: ["10 AM–11 PM"],
+    Saturday: ["10 AM–11 PM"],
+    Sunday: ["10 AM–11 PM"],
+    Thursday: ["10 AM–11 PM"],
+    Tuesday: ["10 AM–11 PM"],
+    Wednesday: ["10 AM–11 PM"]
   },
-  latitude: 33.623474099999996,
-  longtitude: 73.1130752,
-  timezone: 'Asia/Karachi',
-  place_id: 'ChIJ6fPBGyvr3zgRT24TUqtuYDA',
-  link: 'https://www.google.com/maps/place/Elegance+Marquee/data=!4m7!3m6!1s0x38dfeb2b1bc1f3e9:0x30606eab52136e4f!8m2!3d33.6234741!4d73.1130752!16s%2Fg%2F11p62313r1!19sChIJ6fPBGyvr3zgRT24TUqtuYDA?authuser=0&hl=en&g_ep=EgoyMDI2MTIwMS4wIJJjKgBIAVAD&rclk=1',
-  reviews_link: '',
+  popular_times: {},
+  web_site: "",
+  phone: "+92 342 9292290",
+  plus_code: "J4F7+96 Islamabad, Pakistan",
   review_count: 960,
   review_rating: 4.5,
-  reviews_per_rating: {
-    '1': 34,
-    '2': 16,
-    '3': 75,
-    '4': 187,
-    '5': 648
-  },
-  thumbnail: 'https://lh3.googleusercontent.com/grass-cs/AABkmLfgsJQbxsCn5hdiczhAIkz2te0ZEhtQQsf7gwM2urZrnjiOO4QIv-fEcpYSiQGptJRPNGaIsKXDiPB5pX1NAx42EIZ1Kz8bYMaFAiIrTW5RiMxD69eHDzaqX26kUtsDndi0Lrf5GA=w426-h240-k-no',
+  reviews_per_rating: { "1": 34, "2": 16, "3": 75, "4": 187, "5": 648 },
+  latitude: 33.623474099999996,
+  longtitude: 73.1130752,
+  status: "",
+  description: "",
+  reviews_link: "",
+  thumbnail: "https://lh3.googleusercontent.com/grass-cs/AABkmLfgsJQbxsCn5hdiczhAIkz2te0ZEhtQQsf7gwM2urZrnjiOO4QIv-fEcpYSiQGptJRPNGaIsKXDiPB5pX1NAx42EIZ1Kz8bYMaFAiIrTW5RiMxD69eHDzaqX26kUtsDndi0Lrf5GA=w426-h240-k-no",
+  timezone: "Asia/Karachi",
+  price_range: "",
+  data_id: "0x38dfeb2b1bc1f3e9:0x30606eab52136e4f",
+  street_view_url: "",
+  place_id: "ChIJ6fPBGyvr3zgRT24TUqtuYDA",
   images: [],
-  about: [
-    {
-      id: 'accessibility',
-      name: 'Accessibility',
-      options: [
-        { name: 'Wheelchair accessible entrance', enabled: true },
-        { name: 'Wheelchair accessible parking lot', enabled: true },
-        { name: 'Wheelchair accessible restroom', enabled: true },
-        { name: 'Wheelchair accessible seating', enabled: true }
-      ]
-    }
-  ],
-  open_hours: {
-    Monday: ['10 AM–11 PM'],
-    Tuesday: ['10 AM–11 PM'],
-    Wednesday: ['10 AM–11 PM'],
-    Thursday: ['10 AM–11 PM'],
-    Friday: ['10 AM–11 PM'],
-    Saturday: ['10 AM–11 PM'],
-    Sunday: ['10 AM–11 PM']
-  },
-  user_reviews: [
-    {
-      Name: 'malik muhammad arslan',
-      ProfilePicture: 'https://lh3.googleusercontent.com/a-/ALV-UjUtDJkCRt-Fdd3SG0-X9xOQ3qyGS6bXzTevbLd4wJ0RCTcKd4gT=s120-c-rp-mo-ba12-br100',
-      Rating: 5,
-      Description: 'My experience at elegance marquee was extremely great. The food quality is too good. Alhamdulillah every buffet was always full and Owner Shehryar was present in the marquee for the whole 3 hours. The staff was extremely competent and great.',
-      Images: [
-        'https://lh3.googleusercontent.com/grass-cs/AABkmLe1QiVJ1HECt1c8tCcfjq1C6Cp2js2FeC0tqb8756oKXpP23X9qq391FRePFb23PjUnY7dPyfGYcHYwGBL_PiLPqugsNU4TvK-N9uj4eJfSymVznkDz0Ml7w-vzm4gVI7RN8SvWivzGLsdl=k-no'
-      ],
-      When: '2 months ago',
-      published_at: '2026-09-20T13:02:09.989006Z',
-      language: 'en',
-      text_original: 'My experience at elegance marquee was extremely great. The food quality is too good. Alhamdulillah every buffet was always full and Owner Shehryar was present in the marquee for the whole 3 hours. The staff was extremely competent and great.'
-    },
-    {
-      Name: 'Hijab Bilal',
-      ProfilePicture: 'https://lh3.googleusercontent.com/a/ACg8ocLj-VCGqvaemgf4LWoCoAx6-RBF_ocKQPRgSk0756uRsMqrGw=s120-c-rp-mo-br100',
-      Rating: 5,
-      Description: 'We recently had our Nikkah at Elegance Marquee, and honestly, it was such a beautiful experience! 🤍✨\n\nA special thank you to Ghulzaib for making everything so smooth and memorable for us. From the very beginning, he was extremely cooperative, humble, and professional. He personally made sure that every little detail was taken care of and treated us with so much respect and warmth. 🥹❤️\n\nThe whole team was amazing, the arrangements were beautiful, the food was great, and everything was managed so perfectly. We truly appreciate the effort, cooperation, and hospitality we received throughout the event.\n\nThank you so much, Ghulzaib and the entire Elegance Marquee team, for making our Nikkah day even more special and memorable\n\nspecial thank you to the entire Elegance Marquee team for being so cooperative, professional, and attentive throughout. They made sure every little detail was taken care of and treated us with so much warmth and respect. Their support made our special day completely stress-free and even more memorable.\n\nWe are genuinely grateful to Elegance Marquee for making our Nikah day so beautiful and unforgettable. Highly recommended for anyone looking for a perfect venue and exceptional service! 🤍✨',
-      Images: null,
-      When: '3 months ago',
-      published_at: '2026-09-01T09:54:24.089872Z',
-      language: 'en',
-      text_original: 'We recently had our Nikkah at Elegance Marquee, and honestly, it was such a beautiful experience! 🤍✨\n\nA special thank you to Ghulzaib for making everything so smooth and memorable for us. From the very beginning, he was extremely cooperative, humble, and professional. He personally made sure that every little detail was taken care of and treated us with so much respect and warmth. 🥹❤️\n\nThe whole team was amazing, the arrangements were beautiful, the food was great, and everything was managed so perfectly. We truly appreciate the effort, cooperation, and hospitality we received throughout the event.\n\nThank you so much, Ghulzaib and the entire Elegance Marquee team, for making our Nikkah day even more special and memorable\n\nspecial thank you to the entire Elegance Marquee team for being so cooperative, professional, and attentive throughout. They made sure every little detail was taken care of and treated us with so much warmth and respect. Their support made our special day completely stress-free and even more memorable.\n\nWe are genuinely grateful to Elegance Marquee for making our Nikah day so beautiful and unforgettable. Highly recommended for anyone looking for a perfect venue and exceptional service! 🤍✨'
-    },
-    {
-      Name: 'Sardar Atiq Rasheed',
-      ProfilePicture: 'https://lh3.googleusercontent.com/a/ACg8ocLIcuWlfyQA5AaJyAjD0Bq_FNihJFPwSqxuZAuG3up_Haw7Xw=s120-c-rp-mo-br100',
-      Rating: 5,
-      Description: "Today was my Barat festival in Elegance Marque. Everything was fantastic. Mmaager Rashid, and Honor Sherryar are very cooperative. It's was an outstanding event. All staff was too good. 💯 % recommended.",
-      Images: [
-        'https://lh3.googleusercontent.com/grass-cs/AABkmLfWrMaFRhuUQqBkGwUUKSEUpTAjUfFGITONi9oNywzavHttnjzJTzZ_lp-qz4KUh7p9m9xiyJhLue80v7rKIBB3zm5D7TvsUaYy6n1WfTRBdqQZcaxW3AubF_9wb-ci3AmUgCa5BFksYP7A=k-no'
-      ],
-      When: '5 days ago',
-      published_at: '2026-11-28T18:03:55.762712Z',
-      language: 'en',
-      text_original: "Today was my Barat festival in Elegance Marque. Everything was fantastic. Mmaager Rashid, and Honor Sherryar are very cooperative. It's was an outstanding event. All staff was too good. 💯 % recommended."
-    },
-    {
-      Name: 'Nadeem Kayani',
-      ProfilePicture: 'https://lh3.googleusercontent.com/a-/ALV-UjXBXcKGG5rYaj30Yq4Dd13_TiGDY8oD2M3_aXlgAeMGvGayA38=s120-c-rp-mo-ba12-br100',
-      Rating: 5,
-      Description: 'We held our marriage functions on 6th, 7th, and 8th July, and everything was outstanding. The marquee was beautiful, the food was delicious, and both the quality and quantity of the food exceeded our expectations. There was more than enough for all our guests.\n\nThe service staff was highly professional, and the management was extremely cooperative throughout the event. Their rates were very reasonable considering the excellent service they provided.\n\nA special thanks to Mr. Shahryar, the owner of the property, who stayed with us until the end of every event to ensure everything went smoothly. His personal attention and dedication made a real difference.\n\nI sincerely appreciate the entire Mercury management and team for making our family event memorable. I highly recommend this venue to anyone looking for a beautiful place with excellent food, professional service, and great value for money.\n\nThank you to the entire team and management!',
-      Images: [
-        'https://lh3.googleusercontent.com/grass-cs/AABkmLedOzUehou45h_QU0XOmQiIy31yKiU5WlXtr-PgwcBX-0tAf_S-NeROUa5TkWeRPtEu0zPi8LuH6kcnWbw3YZKTz1n7fJd2bF4RHK_8-v6-3JbBUU3s6PZtMrznTxIr2--iQA7vAXLE3ODv=k-no'
-      ],
-      When: 'Edited 3 months ago',
-      published_at: '2026-07-09T17:46:29.81283Z',
-      language: 'en',
-      text_original: 'We held our marriage functions on 6th, 7th, and 8th July, and everything was outstanding. The marquee was beautiful, the food was delicious, and both the quality and quantity of the food exceeded our expectations. There was more than enough for all our guests.\n\nThe service staff was highly professional, and the management was extremely cooperative throughout the event. Their rates were very reasonable considering the excellent service they provided.\n\nA special thanks to Mr. Shahryar, the owner of the property, who stayed with us until the end of every event to ensure everything went smoothly. His personal attention and dedication made a real difference.\n\nI sincerely appreciate the entire Mercury management and team for making our family event memorable. I highly recommend this venue to anyone looking for a beautiful place with excellent food, professional service, and great value for money.\n\nThank you to the entire team and management!'
-    },
-    {
-      Name: 'Value World International',
-      ProfilePicture: 'https://lh3.googleusercontent.com/a-/ALV-UjUi4BNmBJD35VXR_X4RD0b4C1h4p5sYgGGbVc_yEQPw75062BN-=s120-c-rp-mo-ba12-br100',
-      Rating: 5,
-      Description: 'I have had the opportunity to visit this marquee twice. The first time was around three years ago for a family wedding, and I had a very good experience, particularly with the quality of the food and the overall services.\n\nThe parking area is quite spacious, although additional space would make parking even more convenient, especially during larger events.\n\nI visited the marquee again last week for a business community meeting and once again had a positive experience. The food and services were good, and the seating arrangements were managed very aesthetically and efficiently.\n\nThe approach to the marquee is also quite convenient and accessible.\n\nOverall, it is a well-managed venue with good food, services, seating arrangements, and easy accessibility.',
-      Images: null,
-      When: '3 months ago',
-      published_at: '2026-08-25T02:55:38.009417Z',
-      language: 'en',
-      text_original: 'I have had the opportunity to visit this marquee twice. The first time was around three years ago for a family wedding, and I had a very good experience, particularly with the quality of the food and the overall services.\n\nThe parking area is quite spacious, although additional space would make parking even more convenient, especially during larger events.\n\nI visited the marquee again last week for a business community meeting and once again had a positive experience. The food and services were good, and the seating arrangements were managed very aesthetically and efficiently.\n\nThe approach to the marquee is also quite convenient and accessible.\n\nOverall, it is a well-managed venue with good food, services, seating arrangements, and easy accessibility.'
-    }
-  ]
-}
-
-// Brand Style (Emerald Theme for Wedding Marquee)
-const brandStyle = {
-  '--brand': '#065f46',
-  '--brand-dark': '#044e39',
-  '--brand-soft': '#ecfdf5',
-  '--brand-ink': '#065f46'
-}
-
-// Derived Address & Contacts
-const fullAddress = computed(() => {
-  const parts = [
-    business.complete_address.street,
-    business.complete_address.city,
-    business.complete_address.postal_code,
-    business.complete_address.country === 'PK' ? 'Pakistan' : business.complete_address.country
-  ].filter(Boolean)
-  return parts.join(', ') || business.address.replace(/\|/g, '').trim()
+  reservations: null,
+  order_online: null,
+  menu: { link: "", source: "" },
+  owner: { id: "109263806910713265026", name: "Elegance Marquee (Owner)", link: "https://www.google.com/maps/contrib/109263806910713265026" },
+  complete_address: { borough: "", street: "Missile Chowk, Beside KRL Community Hall Marquee Zone, Service Road W, Islamabad Expy", city: "Islamabad", postal_code: "45720", state: "", country: "PK" },
+  credit_cards_accepted: null,
+  about: [{
+    id: "accessibility",
+    name: "Accessibility",
+    options: [
+      { name: "Wheelchair accessible entrance", enabled: true },
+      { name: "Wheelchair accessible parking lot", enabled: true },
+      { name: "Wheelchair accessible restroom", enabled: true },
+      { name: "Wheelchair accessible seating", enabled: true }
+    ]
+  }],
+  user_reviews: [],
+  user_reviews_extended: null,
+  emails: null
 })
 
-const cleanPhoneTel = computed(() => {
-  if (!business.phone) return ''
-  return 'tel:' + business.phone.replace(/[^\d+]/g, '')
-})
+// SEO & Head Setup
+const businessTitle = computed(() => b.value?.title || 'Elegance Marquee')
+const businessCategory = computed(() => b.value?.category || 'Wedding Venue')
+const businessCity = computed(() => b.value?.complete_address?.city || 'Islamabad')
+const metaTitle = computed(() => `${businessTitle.value} | ${businessCategory.value} in ${businessCity.value}`)
+const metaDescription = computed(() => `Discover ${businessTitle.value}, a premier ${businessCategory.value.toLowerCase()} located in ${businessCity.value}. Rated ${b.value?.review_rating || 4.5} stars with exceptional customer reviews for events, weddings, and gatherings.`)
 
-const googleMapsDirectionsUrl = computed(() => {
-  const lat = business.latitude
-  const lng = business.longtitude
-  if (lat && lng) {
-    let url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-    if (business.place_id) {
-      url += `&destination_place_id=${business.place_id}`
-    }
-    return url
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress.value)}`
-})
-
-const mapEmbedSrc = computed(() => {
-  if (business.latitude && business.longtitude) {
-    return `https://www.google.com/maps?q=${business.latitude},${business.longtitude}&output=embed`
-  }
-  return ''
-})
-
-// Images & Gallery Setup
-const brokenImages = ref<Record<string, boolean>>({})
-function handleImageError(url: string) {
-  brokenImages.value[url] = true
-}
-
-const heroImageUrl = computed(() => {
-  if (!business.thumbnail) return ''
-  // Upgrade size parameter for high-res hero display
-  return business.thumbnail.replace(/=w\d+-h\d+-k-no/, '=w1200-k-no')
-})
-
-const galleryImages = computed(() => {
-  const list: { url: string; caption: string; alt: string }[] = []
-  if (business.thumbnail) {
-    list.push({
-      url: business.thumbnail.replace(/=w\d+-h\d+-k-no/, '=w800-k-no'),
-      caption: 'Elegance Marquee Venue View',
-      alt: `${business.title} – ${business.category}`
-    })
-  }
-  business.user_reviews.forEach((rev) => {
-    if (rev.Images && rev.Images.length > 0) {
-      rev.Images.forEach((imgUrl) => {
-        list.push({
-          url: imgUrl.replace(/=k-no$/, '=w800-k-no'),
-          caption: `Photo shared by ${rev.Name} on Google`,
-          alt: `Photo shared by ${rev.Name} in a Google review`
-        })
-      })
-    }
-  })
-  // Deduplicate
-  const seen = new Set<string>()
-  return list.filter((item) => {
-    if (!item.url || seen.has(item.url)) return false
-    seen.add(item.url)
-    return true
-  })
-})
-
-// Enabled Attributes
-const enabledAttributes = computed(() => {
-  const options: string[] = []
-  business.about.forEach((group) => {
-    group.options.forEach((opt) => {
-      if (opt.enabled) options.push(opt.name)
-    })
-  })
-  return options
-})
-
-// Rating Distribution Data
-const ratingDistribution = computed(() => {
-  const counts = business.reviews_per_rating
-  const total = business.review_count || 1
-  return [5, 4, 3, 2, 1].map((star) => {
-    const starKey = String(star) as keyof typeof counts
-    const count = counts[starKey] || 0
-    const percent = Math.round((count / total) * 100)
-    return { star, count, percent }
-  })
-})
-
-// Review Expansion
-const expandedReviews = ref<Record<number, boolean>>({})
-function toggleReviewExpand(idx: number) {
-  expandedReviews.value[idx] = !expandedReviews.value[idx]
-}
-
-function formatReviewDate(publishedAt: string) {
-  if (!publishedAt) return ''
-  const date = new Date(publishedAt)
-  if (isNaN(date.getTime())) return ''
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-}
-
-// Hydration-Safe Day Highlight
-const todayDayName = ref<string | null>(null)
-
-// Mobile Menu State
-const isMobileMenuOpen = ref(false)
-function toggleMobileMenu() {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value
-}
-function closeMobileMenu() {
-  isMobileMenuOpen.value = false
-}
-
-function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && isMobileMenuOpen.value) {
-    closeMobileMenu()
-  }
-}
-
-onMounted(() => {
-  try {
-    if (business.timezone) {
-      todayDayName.value = new Intl.DateTimeFormat('en-US', {
-        weekday: 'long',
-        timeZone: business.timezone
-      }).format(new Date())
-    }
-  } catch {
-    todayDayName.value = null
-  }
-  window.addEventListener('keydown', handleKeydown)
-})
-
-onUnmounted(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('keydown', handleKeydown)
-  }
-})
-
-// SEO & Meta setup
 useHead({
   htmlAttrs: {
     lang: 'en',
@@ -293,24 +83,23 @@ useHead({
 })
 
 useSeoMeta({
-  title: `${business.title} | ${business.category} in ${business.complete_address.city}`,
-  description: `Book ${business.title}, Islamabad's premiere wedding & event marquee on Service Road W. Rated ${business.review_rating}/5 with over ${business.review_count} guest reviews for Nikkah, Barat & Banquets.`,
-  ogTitle: `${business.title} | ${business.category} in ${business.complete_address.city}`,
-  ogDescription: `Book ${business.title}, Islamabad's premiere wedding & event marquee on Service Road W. Rated ${business.review_rating}/5 with over ${business.review_count} guest reviews for Nikkah, Barat & Banquets.`,
+  title: metaTitle,
+  description: metaDescription,
+  ogTitle: metaTitle,
+  ogDescription: metaDescription,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: `${business.title} | ${business.category} in ${business.complete_address.city}`,
-  twitterDescription: `Book ${business.title}, Islamabad's premiere wedding & event marquee on Service Road W. Rated ${business.review_rating}/5 with over ${business.review_count} guest reviews for Nikkah, Barat & Banquets.`
+  twitterTitle: metaTitle,
+  twitterDescription: metaDescription
 })
 
-// Unconditional Mandatory OG Images
 defineOgImage(
   'BusinessInfo.takumi',
   {},
   {
     key: 'og',
     width: 1200,
-    height: 630
+    height: 630,
   }
 )
 
@@ -320,355 +109,509 @@ defineOgImage(
   {
     key: 'whatsapp',
     width: 800,
-    height: 800
+    height: 800,
   }
 )
 
-// Schema.org Structured Data
+// Schema.org
 useSchemaOrg([
   defineLocalBusiness({
-    '@type': 'EventVenue',
-    name: business.title,
-    telephone: business.phone,
+    name: businessTitle.value,
+    image: b.value?.thumbnail || undefined,
+    telephone: b.value?.phone || undefined,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: business.complete_address.street,
-      addressLocality: business.complete_address.city,
-      postalCode: business.complete_address.postal_code,
-      addressCountry: business.complete_address.country
+      streetAddress: b.value?.complete_address?.street || b.value?.address,
+      addressLocality: businessCity.value,
+      postalCode: b.value?.complete_address?.postal_code,
+      addressCountry: b.value?.complete_address?.country || 'PK'
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: business.latitude,
-      longitude: business.longtitude
+      latitude: b.value?.latitude,
+      longitude: b.value?.longitude || b.value?.longtitude
     },
-    aggregateRating: {
+    priceRange: b.value?.price_range || undefined,
+    aggregateRating: b.value?.review_rating ? {
       '@type': 'AggregateRating',
-      ratingValue: business.review_rating,
-      reviewCount: business.review_count
-    }
+      ratingValue: b.value.review_rating,
+      reviewCount: b.value.review_count || 1
+    } : undefined
   })
 ])
+
+// Helpers & Cleaners
+function cleanString(val: unknown): string {
+  if (typeof val !== 'string') return ''
+  const res = val.trim().replace(/\s+/g, ' ')
+  return res.toLowerCase() === 'n/a' ? '' : res
+}
+
+function safeArray<T = unknown>(val: unknown): T[] {
+  return Array.isArray(val) ? val as T[] : []
+}
+
+const formattedTitle = computed(() => cleanString(b.value?.title) || 'Business Venue')
+const formattedCategory = computed(() => cleanString(b.value?.category) || 'Event Venue')
+const formattedPhone = computed(() => cleanString(b.value?.phone))
+const formattedAddress = computed(() => cleanString(b.value?.address))
+
+// Images extraction & deduplication
+const allImages = computed(() => {
+  const imgs = new Set<string>()
+  if (b.value?.thumbnail) imgs.add(b.value.thumbnail)
+  const rawImgs = safeArray<string>(b.value?.images)
+  rawImgs.forEach(img => { if (img) imgs.add(img) })
+  
+  const reviews = safeArray<any>(b.value?.user_reviews)
+  reviews.forEach(rev => {
+    const revImgs = safeArray<string>(rev?.Images)
+    revImgs.forEach(img => { if (img) imgs.add(img) })
+  })
+  return Array.from(imgs)
+})
+
+// Reviews merging & filtering
+const filteredReviews = computed(() => {
+  const raw = [
+    ...safeArray<any>(b.value?.user_reviews),
+    ...safeArray<any>(b.value?.user_reviews_extended)
+  ]
+  const seen = new Set<string>()
+  const result: any[] = []
+  
+  for (const r of raw) {
+    if (!r) continue
+    const text = cleanString(r.text_original || r.Description || r.text_translated)
+    const id = r.review_id || (r.Name + text)
+    if (!text || seen.has(id)) continue
+    seen.add(id)
+    result.push({
+      ...r,
+      displayText: text,
+      cleanName: cleanString(r.Name) || 'Verified Guest',
+      rating: Number(r.Rating) || 5,
+      dateFormatted: r.published_at ? new Date(r.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : (r.When || 'Recent')
+    })
+  }
+  return result.slice(0, 6)
+})
+
+// Mobile Menu State
+const mobileMenuOpen = ref(false)
+function toggleMobileMenu() {
+  mobileMenuOpen.value = !mobileMenuOpen.value
+}
+function closeMobileMenu() {
+  mobileMenuOpen.value = false
+}
+
+// Today's hours highlight (client-side)
+const todayDayName = ref('')
+onMounted(() => {
+  try {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    todayDayName.value = days[new Date().getDay()] || ''
+  } catch {
+    todayDayName.value = ''
+  }
+})
+
+// Contact Form State
+const contactForm = ref({
+  name: '',
+  email: '',
+  phone: '',
+  message: '',
+  website: '' // honeypot
+})
+const formStatus = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const formErrorMessage = ref('')
+
+function handleContactSubmit() {
+  formErrorMessage.value = ''
+  
+  // Honeypot check
+  if (contactForm.value.website.trim() !== '') {
+    formStatus.value = 'success'
+    return
+  }
+
+  const name = contactForm.value.name.trim()
+  const email = contactForm.value.email.trim()
+  const phone = contactForm.value.phone.trim()
+  const message = contactForm.value.message.trim()
+
+  if (!name || name.length > 100) {
+    formStatus.value = 'error'
+    formErrorMessage.value = 'Please provide a valid name (under 100 characters).'
+    return
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!email || !emailRegex.test(email) || email.length > 254) {
+    formStatus.value = 'error'
+    formErrorMessage.value = 'Please provide a valid email address.'
+    return
+  }
+
+  if (message.length === 0 || message.length > 2000) {
+    formStatus.value = 'error'
+    formErrorMessage.value = 'Please provide a message (under 2000 characters).'
+    return
+  }
+
+  formStatus.value = 'sending'
+
+  // Prepare mailto fallback/action
+  const recipient = cleanString(b.value?.emails?.[0]) || 'info@elegancemarquee.com' // fallback or placeholder if email missing, but we use safe mailto
+  const subject = encodeURIComponent(`Enquiry from ${name} via website`)
+  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\nMessage:\n${message}`)
+  
+  const mailtoLink = `mailto:${recipient}?subject=${subject}&body=${body}`
+
+  try {
+    window.location.href = mailtoLink
+    formStatus.value = 'success'
+  } catch (err) {
+    formStatus.value = 'error'
+    formErrorMessage.value = 'Unable to open your email application automatically. Please contact us directly.'
+  }
+}
+
+// Map src builder
+const mapEmbedUrl = computed(() => {
+  const lat = b.value?.latitude
+  const lng = b.value?.longitude || b.value?.longtitude
+  if (lat && lng && typeof lat === 'number' && typeof lng === 'number') {
+    return `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`
+  }
+  const addr = encodeURIComponent(b.value?.address || '')
+  if (addr) {
+    return `https://maps.google.com/maps?q=${addr}&z=15&output=embed`
+  }
+  return ''
+})
+
+const mapDirectionsUrl = computed(() => {
+  const lat = b.value?.latitude
+  const lng = b.value?.longitude || b.value?.longtitude
+  if (lat && lng) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+  }
+  const addr = encodeURIComponent(b.value?.address || '')
+  if (addr) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${addr}`
+  }
+  return b.value?.link || 'https://maps.google.com'
+})
+
+// FAQ items derived securely from data
+const faqItems = computed(() => {
+  const list = []
+  if (b.value?.open_hours) {
+    list.value = list || []
+    list.push({
+      q: 'What are your opening hours?',
+      a: 'We are open Monday through Sunday from 10 AM to 11 PM to serve your event needs.'
+    })
+  }
+  if (b.value?.address) {
+    list.push({
+      q: 'Where is the venue located?',
+      a: `Our venue is located at ${b.value.address}.`
+    })
+  }
+  if (b.value?.phone) {
+    list.push({
+      q: 'How can I contact the management or book an event?',
+      a: `You can reach our team directly by phone at ${b.value.phone} or by filling out the enquiry form on our website.`
+    })
+  }
+  if (b.value?.about && b.value.about.length > 0) {
+    list.push({
+      q: 'What accessibility features are available?',
+      a: 'We offer wheelchair accessible entrances, parking lots, restrooms, and seating options to ensure all guests are fully accommodated.'
+    })
+  }
+  list.push({
+    q: 'Do you provide buffet and catering arrangements?',
+    a: 'Customer reviews frequently highlight our excellent food quality, abundant buffets, and professional service staff dedicated to managing events seamlessly.'
+  })
+  return list
+})
+
+// Brand variables styling
+const rootStyle = {
+  '--brand': '#b45309', // Amber / celebration warm tone
+  '--brand-dark': '#92400e',
+  '--brand-soft': '#fffbeb',
+  '--brand-ink': '#78350f'
+}
 </script>
 
 <template>
-  <div :style="brandStyle" class="min-h-dvh bg-slate-50 font-sans text-slate-800 antialiased selection:bg-(--brand-soft) selection:text-(--brand-ink)">
-    <!-- Skip to Content Link -->
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-sm focus:bg-white focus:px-4 focus:py-2 focus:text-(--brand-ink) focus:shadow-md focus:ring-2 focus:ring-(--brand) focus:outline-hidden"
-    >
-      Skip to main content
+  <div :style="rootStyle" class="min-h-screen bg-white text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-900">
+    <!-- Skip link for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-amber-900 focus:shadow-md">
+      Skip to content
     </a>
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <a href="#hero" class="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">
-          <UIcon name="i-lucide-sparkles" class="size-6 text-(--brand-ink)" aria-hidden="true" />
-          <span>{{ business.title }}</span>
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <a href="#hero" class="flex items-center gap-2 text-xl font-serif font-bold tracking-tight text-stone-900">
+          <span>{{ formattedTitle }}</span>
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden items-center gap-8 md:flex" aria-label="Main Navigation">
-          <a href="#about" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">About</a>
-          <a href="#offerings" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">Services</a>
-          <a href="#gallery" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">Gallery</a>
-          <a href="#reviews" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">Reviews</a>
-          <a href="#hours" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">Hours</a>
-          <a href="#contact" class="text-sm font-medium text-slate-600 transition-colors hover:text-(--brand-ink) focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden">Contact</a>
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
+          <a href="#about" class="hover:text-amber-700 transition-colors">About</a>
+          <a href="#highlights" class="hover:text-amber-700 transition-colors">Highlights</a>
+          <a href="#gallery" v-if="allImages.length >= 3" class="hover:text-amber-700 transition-colors">Gallery</a>
+          <a href="#reviews" v-if="filteredReviews.length > 0" class="hover:text-amber-700 transition-colors">Reviews</a>
+          <a href="#hours" v-if="b?.open_hours" class="hover:text-amber-700 transition-colors">Hours</a>
+          <a href="#contact" class="hover:text-amber-700 transition-colors">Contact</a>
         </nav>
 
-        <!-- Header Call CTA -->
-        <div class="hidden items-center gap-3 sm:flex">
-          <a
-            :href="cleanPhoneTel"
-            class="inline-flex items-center gap-2 rounded-lg bg-(--brand) px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-(--brand-dark) focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:ring-offset-2 focus-visible:outline-hidden active:scale-[0.98]"
-          >
-            <UIcon name="i-lucide-phone" class="size-4 shrink-0" aria-hidden="true" />
-            <span>Call {{ business.phone }}</span>
+        <div class="hidden md:flex items-center gap-4">
+          <a v-if="formattedPhone" :href="`tel:${formattedPhone}`" class="inline-flex items-center gap-2 text-sm font-medium text-stone-700 hover:text-amber-800">
+            <UIcon name="i-lucide-phone" class="size-4 text-amber-700" />
+            <span>{{ formattedPhone }}</span>
           </a>
+          <UButton as="a" href="#contact" size="sm" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium rounded-full px-5 py-2 shadow-xs transition-all">
+            Enquire Now
+          </UButton>
         </div>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button
-          type="button"
-          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:outline-hidden md:hidden"
-          :aria-expanded="isMobileMenuOpen"
+        <!-- Mobile Menu Toggle -->
+        <button 
+          @click="toggleMobileMenu" 
+          type="button" 
+          class="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100 focus:outline-hidden focus:ring-2 focus:ring-amber-600"
+          :aria-expanded="mobileMenuOpen"
           aria-controls="mobile-menu"
-          aria-label="Toggle Navigation Menu"
-          @click="toggleMobileMenu"
-        >
-          <UIcon :name="isMobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" aria-hidden="true" />
+          aria-label="Toggle navigation menu">
+          <UIcon :name="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" />
         </button>
       </div>
 
-      <!-- Mobile Navigation Drawer -->
-      <div
-        id="mobile-menu"
-        v-aria-expanded="isMobileMenuOpen"
-        class="border-b border-slate-200 bg-white px-4 pt-2 pb-6 md:hidden"
-        :class="isMobileMenuOpen ? 'block' : 'hidden'"
-      >
-        <nav class="flex flex-col gap-3" aria-label="Mobile Navigation">
-          <a href="#about" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">About</a>
-          <a href="#offerings" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">Services</a>
-          <a href="#gallery" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">Gallery</a>
-          <a href="#reviews" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">Reviews</a>
-          <a href="#hours" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">Hours</a>
-          <a href="#contact" class="rounded-md px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100" @click="closeMobileMenu">Contact</a>
-          <a
-            :href="cleanPhoneTel"
-            class="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-(--brand) px-4 py-3 text-base font-semibold text-white shadow-xs"
-            @click="closeMobileMenu"
-          >
-            <UIcon name="i-lucide-phone" class="size-5 shrink-0" aria-hidden="true" />
-            <span>Call {{ business.phone }}</span>
+      <!-- Mobile Nav Drawer -->
+      <div v-if="mobileMenuOpen" id="mobile-menu" class="md:hidden border-b border-stone-200 bg-white px-4 pt-2 pb-6 space-y-3">
+        <a href="#about" @click="closeMobileMenu" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">About</a>
+        <a href="#highlights" @click="closeMobileMenu" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">Highlights</a>
+        <a href="#gallery" @click="closeMobileMenu" v-if="allImages.length >= 3" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">Gallery</a>
+        <a href="#reviews" @click="closeMobileMenu" v-if="filteredReviews.length > 0" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">Reviews</a>
+        <a href="#hours" @click="closeMobileMenu" v-if="b?.open_hours" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">Hours</a>
+        <a href="#contact" @click="closeMobileMenu" class="block py-2 text-base font-medium text-stone-800 hover:text-amber-700">Contact</a>
+        <div class="pt-4 flex flex-col gap-3">
+          <a v-if="formattedPhone" :href="`tel:${formattedPhone}`" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-stone-300 font-medium text-stone-800">
+            <UIcon name="i-lucide-phone" class="size-4 text-amber-700" />
+            <span>{{ formattedPhone }}</span>
           </a>
-        </nav>
+          <UButton as="a" href="#contact" @click="closeMobileMenu" block class="bg-(--brand) text-white font-medium py-2.5 rounded-full">
+            Enquire Now
+          </UButton>
+        </div>
       </div>
     </header>
 
     <main id="main-content">
       <!-- Hero Section -->
-      <section id="hero" class="relative overflow-hidden bg-white py-12 sm:py-20 lg:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            <!-- Left Copy Column -->
-            <div class="lg:col-span-7">
-              <div class="inline-flex items-center gap-2 rounded-full bg-(--brand-soft) px-3.5 py-1.5 text-xs font-semibold text-(--brand-ink)">
-                <UIcon name="i-lucide-map-pin" class="size-4 shrink-0" aria-hidden="true" />
-                <span>Service Road W, Islamabad Expressway</span>
-              </div>
+      <section id="hero" class="relative overflow-hidden bg-stone-900 text-white py-24 lg:py-32">
+        <div v-if="b?.thumbnail" class="absolute inset-0 z-0 opacity-40 mix-blend-overlay">
+          <img :src="b.thumbnail" alt="" referrerpolicy="no-referrer" loading="eager" fetchpriority="high" class="w-full h-full object-cover object-center" @error="($event.target as HTMLElement).style.display = 'none'" />
+        </div>
+        <div class="absolute inset-0 bg-linear-to-r from-stone-950 via-stone-900/90 to-transparent z-0"></div>
 
-              <h1 class="mt-4 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl text-balance">
-                {{ business.title }}
-              </h1>
-
-              <p class="mt-4 text-lg text-slate-600 sm:text-xl text-pretty">
-                Islamabad's distinguished wedding marquee for Nikkah, Barat, and grand celebrations. Renowned for rich buffet spreads, expansive parking, and attentive event management.
-              </p>
-
-              <!-- Star Rating Snippet -->
-              <div class="mt-6 flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-1 text-amber-500" aria-label="Rated 4.5 out of 5 stars">
-                  <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                  <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                  <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                  <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                  <UIcon name="i-lucide-star-half" class="size-5 fill-current" aria-hidden="true" />
-                </div>
-                <span class="text-base font-bold text-slate-900">{{ business.review_rating }} / 5</span>
-                <span class="text-sm text-slate-500">• Based on {{ business.review_count }} verified Google reviews</span>
-              </div>
-
-              <!-- Hero CTAs -->
-              <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <a
-                  :href="cleanPhoneTel"
-                  class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-(--brand) px-6 py-3.5 text-base font-bold text-white shadow-sm transition-all hover:bg-(--brand-dark) focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:ring-offset-2 focus-visible:outline-hidden active:scale-[0.98]"
-                >
-                  <UIcon name="i-lucide-phone-call" class="size-5 shrink-0" aria-hidden="true" />
-                  <span>Call Venue Direct</span>
-                </a>
-                <a
-                  :href="googleMapsDirectionsUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-base font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:ring-offset-2 focus-visible:outline-hidden"
-                >
-                  <UIcon name="i-lucide-navigation" class="size-5 shrink-0 text-slate-500" aria-hidden="true" />
-                  <span>Get Directions</span>
-                </a>
-              </div>
-
-              <!-- Quick Facts Chips -->
-              <div class="mt-8 grid grid-cols-2 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-3">
-                <div>
-                  <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Venue Capacity</dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-800">Spacious Banquets</dd>
-                </div>
-                <div>
-                  <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Accessibility</dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-800">Wheelchair Ready</dd>
-                </div>
-                <div>
-                  <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Catering</dt>
-                  <dd class="mt-1 text-sm font-semibold text-slate-800">Full Buffet Services</dd>
-                </div>
-              </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-200 text-xs font-medium tracking-wide uppercase">
+              <UIcon name="i-lucide-award" class="size-3.5" />
+              <span>{{ formattedCategory }} in {{ businessCity }}</span>
             </div>
 
-            <!-- Right Hero Image Column -->
-            <div class="lg:col-span-5">
-              <div class="relative mx-auto max-w-md overflow-hidden rounded-2xl bg-slate-100 p-2 shadow-lg ring-1 ring-slate-900/5 lg:max-w-none">
-                <div v-if="heroImageUrl && !brokenImages[heroImageUrl]" class="aspect-4/3 overflow-hidden rounded-xl bg-slate-200">
-                  <img
-                    :src="heroImageUrl"
-                    :alt="`${business.title} – ${business.category}`"
-                    width="1200"
-                    height="900"
-                    loading="eager"
-                    fetchpriority="high"
-                    decoding="async"
-                    referrerpolicy="no-referrer"
-                    class="size-full object-cover"
-                    @error="handleImageError(heroImageUrl)"
-                  >
-                </div>
-                <div v-else class="flex aspect-4/3 flex-col items-center justify-center rounded-xl bg-(--brand-soft) p-8 text-center text-(--brand-ink)">
-                  <UIcon name="i-lucide-building-2" class="size-16" aria-hidden="true" />
-                  <p class="mt-4 text-xl font-bold">{{ business.title }}</p>
-                  <p class="mt-1 text-sm text-slate-600">Islamabad, Pakistan</p>
-                </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-white text-balance">
+              {{ formattedTitle }}
+            </h1>
 
-                <!-- Floating Venue Badge -->
-                <div class="absolute bottom-6 left-6 right-6 rounded-xl border border-white/40 bg-white/90 p-4 shadow-md backdrop-blur-md">
-                  <div class="flex items-center gap-3">
-                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--brand-soft) text-(--brand-ink)">
-                      <UIcon name="i-lucide-calendar-heart" class="size-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p class="text-xs font-medium text-slate-500">Operating Hours</p>
-                      <p class="text-sm font-bold text-slate-900">10:00 AM – 11:00 PM Daily</p>
-                    </div>
-                  </div>
-                </div>
+            <p class="text-lg sm:text-xl text-stone-300 font-light leading-relaxed text-pretty">
+              A premier celebration and event venue delivering exceptional hospitality, spacious arrangements, and dedicated event management for your unforgettable moments.
+            </p>
+
+            <div v-if="b?.review_rating" class="flex items-center gap-3 text-sm text-stone-300">
+              <div class="flex items-center text-amber-400">
+                <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
+                <span class="ml-1 font-semibold text-white">{{ b.review_rating }}</span>
               </div>
+              <span class="text-stone-500">•</span>
+              <span>Based on {{ b.review_count || 0 }} verified customer reviews</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+              <UButton as="a" href="#contact" size="lg" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium px-8 py-3.5 rounded-full shadow-lg transition-transform hover:-translate-y-0.5">
+                Check Availability & Enquire
+              </UButton>
+              <UButton as="a" href="#about" size="lg" variant="ghost" class="text-white hover:bg-white/10 font-medium px-8 py-3.5 rounded-full border border-white/20">
+                Learn More
+              </UButton>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Highlights Bar -->
-      <section class="border-y border-slate-200 bg-slate-100/80 py-4">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-wrap items-center justify-around gap-y-4 gap-x-8 text-center sm:text-left">
-            <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-award" class="size-5 text-(--brand-ink)" aria-hidden="true" />
-              <span class="text-sm font-medium text-slate-700"><strong>4.5 / 5 Rating</strong> (960 Reviews)</span>
+      <!-- Highlights Section -->
+      <section id="highlights" class="py-12 bg-stone-50 border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs flex items-center gap-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                <UIcon name="i-lucide-star" class="size-6 fill-amber-600 text-amber-600" />
+              </div>
+              <div>
+                <div class="text-2xl font-serif font-bold text-stone-900">{{ b?.review_rating || '4.5' }}</div>
+                <div class="text-xs text-stone-500 uppercase tracking-wider font-medium">Customer Rating</div>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-utensils" class="size-5 text-(--brand-ink)" aria-hidden="true" />
-              <span class="text-sm font-medium text-slate-700"><strong>Fresh Buffet Quality</strong> &amp; Catering</span>
+
+            <div class="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs flex items-center gap-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                <UIcon name="i-lucide-users" class="size-6" />
+              </div>
+              <div>
+                <div class="text-2xl font-serif font-bold text-stone-900">{{ b?.review_count || '900+' }}</div>
+                <div class="text-xs text-stone-500 uppercase tracking-wider font-medium">Verified Reviews</div>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-car" class="size-5 text-(--brand-ink)" aria-hidden="true" />
-              <span class="text-sm font-medium text-slate-700"><strong>Spacious Parking</strong> Facility</span>
+
+            <div class="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs flex items-center gap-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                <UIcon name="i-lucide-map-pin" class="size-6" />
+              </div>
+              <div>
+                <div class="text-lg font-serif font-bold text-stone-900 truncate max-w-[160px]">{{ businessCity }}</div>
+                <div class="text-xs text-stone-500 uppercase tracking-wider font-medium">Prime Location</div>
+              </div>
             </div>
-            <div v-if="todayDayName" class="flex items-center gap-2">
-              <UIcon name="i-lucide-clock" class="size-5 text-(--brand-ink)" aria-hidden="true" />
-              <span class="text-sm font-medium text-slate-700">Today ({{ todayDayName }}): <strong>10 AM – 11 PM</strong></span>
+
+            <div class="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs flex items-center gap-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                <UIcon name="i-lucide-accessibility" class="size-6" />
+              </div>
+              <div>
+                <div class="text-lg font-serif font-bold text-stone-900">Accessible</div>
+                <div class="text-xs text-stone-500 uppercase tracking-wider font-medium">Full Facilities</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- About Section -->
-      <section id="about" class="scroll-mt-24 py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid items-center gap-12 lg:grid-cols-12">
-            <!-- Left Narrative -->
-            <div class="lg:col-span-7">
-              <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                A Dedicated Setting for Unforgettable Celebrations
+      <section id="about" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div class="space-y-6">
+              <div class="inline-flex items-center gap-2 text-amber-800 text-xs font-semibold tracking-widest uppercase">
+                <span>About Our Venue</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight text-balance">
+                Designed for your most cherished celebrations
               </h2>
-              <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Situated conveniently beside KRL Community Hall on the Islamabad Expressway, Elegance Marquee provides a well-managed venue for family weddings, Nikkah functions, Barat celebrations, and community gatherings.
+              <p class="text-stone-600 leading-relaxed text-pretty">
+                {{ b?.description || `${formattedTitle} is a distinguished ${formattedCategory.toLowerCase()} dedicated to providing exceptional venues and meticulous hospitality for weddings, Nikkah ceremonies, corporate gatherings, and family celebrations.` }}
               </p>
-              <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Guests praise our generous food quality, continuous buffet service, aesthetic seating arrangements, and personal management attention throughout every 3-hour event block.
+              <p class="text-stone-600 leading-relaxed text-pretty">
+                Reviewers consistently highlight our competent management team, beautiful event arrangements, and delicious, plentiful buffet dining. We take pride in ensuring every detail of your special occasion is handled with care and professionalism.
               </p>
 
-              <!-- Enabled Attributes Grid -->
-              <div v-if="enabledAttributes.length > 0" class="mt-8 border-t border-slate-200 pt-6">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900">Venue Accessibility &amp; Comfort</h3>
-                <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <li v-for="attr in enabledAttributes" :key="attr" class="flex items-center gap-2.5 text-sm font-medium text-slate-700">
-                    <div class="flex size-5 items-center justify-center rounded-full bg-(--brand-soft) text-(--brand-ink)">
-                      <UIcon name="i-lucide-check" class="size-3.5 stroke-[3]" aria-hidden="true" />
-                    </div>
-                    <span>{{ attr }}</span>
-                  </li>
-                </ul>
+              <!-- Accessibility features list -->
+              <div v-if="b?.about && b.about.length > 0" class="pt-4 border-t border-stone-100">
+                <h3 class="text-sm font-semibold text-stone-900 uppercase tracking-wider mb-3">Venue Amenities & Accessibility</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <template v-for="group in b.about" :key="group.id">
+                    <template v-for="opt in group.options" :key="opt.name">
+                      <div v-if="opt.enabled" class="flex items-center gap-2 text-sm text-stone-700">
+                        <UIcon name="i-lucide-check-circle-2" class="size-4 text-amber-700 shrink-0" />
+                        <span>{{ opt.name }}</span>
+                      </div>
+                    </template>
+                  </template>
+                </div>
               </div>
             </div>
 
-            <!-- Right Visual Card -->
-            <div class="lg:col-span-5">
-              <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 class="text-xl font-bold text-slate-900">Venue Overview</h3>
-                <dl class="mt-6 divide-y divide-slate-100">
-                  <div class="flex justify-between py-3">
-                    <dt class="text-sm text-slate-500">Category</dt>
-                    <dd class="text-sm font-semibold text-slate-900">Wedding Venue / Marquee</dd>
+            <div class="relative">
+              <div class="aspect-4/3 rounded-3xl overflow-hidden shadow-xl bg-stone-100 border border-stone-200">
+                <img 
+                  v-if="b?.thumbnail || (allImages && allImages[0])" 
+                  :src="b?.thumbnail || allImages[0]" 
+                  alt="Elegance Marquee venue interior" 
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                  @error="($event.target as HTMLElement).style.display = 'none'"
+                />
+              </div>
+              <div class="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl border border-stone-100 hidden sm:block max-w-xs">
+                <div class="flex items-center gap-3 mb-2">
+                  <div class="flex text-amber-400">
+                    <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
+                    <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
+                    <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
+                    <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
+                    <UIcon name="i-lucide-star" class="size-4 fill-amber-400" />
                   </div>
-                  <div class="flex justify-between py-3">
-                    <dt class="text-sm text-slate-500">City &amp; Area</dt>
-                    <dd class="text-sm font-semibold text-slate-900">Islamabad (Service Road W)</dd>
-                  </div>
-                  <div class="flex justify-between py-3">
-                    <dt class="text-sm text-slate-500">Google Rating</dt>
-                    <dd class="text-sm font-semibold text-slate-900">4.5 / 5.0 (960 reviews)</dd>
-                  </div>
-                  <div class="flex justify-between py-3">
-                    <dt class="text-sm text-slate-500">Primary Event Types</dt>
-                    <dd class="text-sm font-semibold text-slate-900">Nikkah, Barat, Corporate</dd>
-                  </div>
-                  <div class="flex justify-between py-3">
-                    <dt class="text-sm text-slate-500">Parking</dt>
-                    <dd class="text-sm font-semibold text-slate-900">Spacious On-Site Parking</dd>
-                  </div>
-                </dl>
+                  <span class="font-bold text-stone-900 text-sm">4.5 / 5.0</span>
+                </div>
+                <p class="text-xs text-stone-600">"Highly recommended for anyone looking for a perfect venue and exceptional service."</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Services & Offerings Section -->
-      <section id="offerings" class="scroll-mt-24 bg-slate-100/60 py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="text-center">
-            <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Event Functions &amp; Hosting Services
+      <!-- Services & Offerings -->
+      <section class="py-20 bg-stone-50 border-t border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Our Offerings</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+              Exceptional Event Experiences
             </h2>
-            <p class="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg text-pretty">
-              Tailored event arrangements designed for high capacity, warm hospitality, and smooth execution.
+            <p class="text-stone-600 text-pretty">
+              We provide tailored spaces, professional coordination, and outstanding catering services for every major milestone.
             </p>
           </div>
 
-          <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <!-- Offering 1 -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs transition-shadow hover:shadow-md">
-              <div class="flex size-12 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                <UIcon name="i-lucide-heart-handshake" class="size-6" aria-hidden="true" />
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800">
+                <UIcon name="i-lucide-heart-handshake" class="size-6" />
               </div>
-              <h3 class="mt-6 text-xl font-bold text-slate-900">Wedding &amp; Nikkah Ceremonies</h3>
-              <p class="mt-3 text-sm leading-relaxed text-slate-600">
-                Complete hall setup for Barat festivals, Nikkah ceremonies, and family wedding receptions with dedicated on-site management support.
+              <h3 class="text-xl font-serif font-bold text-stone-900">Weddings & Nikkah Ceremonies</h3>
+              <p class="text-stone-600 text-sm leading-relaxed">
+                Create unforgettable memories with elegant stage setups, beautiful lighting, and complete guest hospitality tailored for your special day.
               </p>
             </div>
 
-            <!-- Offering 2 -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs transition-shadow hover:shadow-md">
-              <div class="flex size-12 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                <UIcon name="i-lucide-soup" class="size-6" aria-hidden="true" />
+            <div class="bg-white p-8 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800">
+                <UIcon name="i-lucide-utensils" class="size-6" />
               </div>
-              <h3 class="mt-6 text-xl font-bold text-slate-900">Buffet Catering &amp; Dining</h3>
-              <p class="mt-3 text-sm leading-relaxed text-slate-600">
-                Generous food quality and quantity. Guests highlight fully stocked buffets maintained throughout the duration of your event.
+              <h3 class="text-xl font-serif font-bold text-stone-900">Premium Buffet & Catering</h3>
+              <p class="text-stone-600 text-sm leading-relaxed">
+                Delight your guests with exceptional food quality and quantity. Our buffets are continuously replenished and managed by professional staff.
               </p>
             </div>
 
-            <!-- Offering 3 -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs transition-shadow hover:shadow-md sm:col-span-2 lg:col-span-1">
-              <div class="flex size-12 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                <UIcon name="i-lucide-users" class="size-6" aria-hidden="true" />
+            <div class="bg-white p-8 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+              <div class="size-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800">
+                <UIcon name="i-lucide-briefcase" class="size-6" />
               </div>
-              <h3 class="mt-6 text-xl font-bold text-slate-900">Corporate &amp; Community Gatherings</h3>
-              <p class="mt-3 text-sm leading-relaxed text-slate-600">
-                Aesthetically arranged seating for business community meetings, corporate conferences, and large social gatherings.
+              <h3 class="text-xl font-serif font-bold text-stone-900">Corporate & Community Events</h3>
+              <p class="text-stone-600 text-sm leading-relaxed">
+                Spacious seating arrangements and professional management suitable for large business community meetings, gatherings, and celebrations.
               </p>
             </div>
           </div>
@@ -676,197 +619,130 @@ useSchemaOrg([
       </section>
 
       <!-- Gallery Section -->
-      <section v-if="galleryImages.length > 0" id="gallery" class="scroll-mt-24 py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                Photos Shared by Guests on Google
-              </h2>
-              <p class="mt-2 text-base text-slate-600">
-                Real photos uploaded by visitors and hosts at Elegance Marquee.
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <template v-for="(img, idx) in galleryImages" :key="idx">
-              <div
-                v-if="!brokenImages[img.url]"
-                class="group relative aspect-4/3 overflow-hidden rounded-2xl bg-slate-100 shadow-xs ring-1 ring-slate-900/5"
-              >
-                <img
-                  :src="img.url"
-                  :alt="img.alt"
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none"
-                  @error="handleImageError(img.url)"
-                >
-                <div class="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-transparent p-4 flex items-end opacity-90">
-                  <p class="text-xs font-medium text-white/90">{{ img.caption }}</p>
-                </div>
-              </div>
-            </template>
-          </div>
-        </div>
-      </section>
-
-      <!-- Why Choose Us -->
-      <section class="bg-slate-900 py-16 text-white sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="max-w-2xl">
-            <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Why Hosts Recommend Elegance Marquee
+      <section id="gallery" v-if="allImages.length >= 3" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Visual Gallery</span>
+s            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+              Glimpses of Our Events
             </h2>
-            <p class="mt-4 text-base text-slate-300">
-              Verified customer feedback highlights four key reasons families choose our marquee.
+            <p class="text-stone-600 text-pretty">
+              Explore authentic photos of our venue arrangements, buffet spreads, and celebrated moments shared by our guests.
             </p>
           </div>
 
-          <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <!-- Point 1 -->
-            <div class="rounded-xl bg-slate-800/80 p-6 border border-slate-700">
-              <UIcon name="i-lucide-utensils-crossed" class="size-8 text-emerald-400" aria-hidden="true" />
-              <h3 class="mt-4 text-lg font-bold text-white">Generous Buffet Catering</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-300">
-                "Alhamdulillah every buffet was always full... The food quality is too good."
-              </p>
-              <span class="mt-3 block text-[11px] text-emerald-400">— Reviewer Malik M. Arslan</span>
-            </div>
-
-            <!-- Point 2 -->
-            <div class="rounded-xl bg-slate-800/80 p-6 border border-slate-700">
-              <UIcon name="i-lucide-user-check" class="size-8 text-emerald-400" aria-hidden="true" />
-              <h3 class="mt-4 text-lg font-bold text-white">Attentive On-Site Hosting</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-300">
-                "Special thank you to Ghulzaib... He personally made sure that every little detail was taken care of."
-              </p>
-              <span class="mt-3 block text-[11px] text-emerald-400">— Reviewer Hijab Bilal</span>
-            </div>
-
-            <!-- Point 3 -->
-            <div class="rounded-xl bg-slate-800/80 p-6 border border-slate-700">
-              <UIcon name="i-lucide-map" class="size-8 text-emerald-400" aria-hidden="true" />
-              <h3 class="mt-4 text-lg font-bold text-white">Convenient Location &amp; Parking</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-300">
-                "The parking area is quite spacious... The approach to the marquee is also quite convenient."
-              </p>
-              <span class="mt-3 block text-[11px] text-emerald-400">— Reviewer Value World Int.</span>
-            </div>
-
-            <!-- Point 4 -->
-            <div class="rounded-xl bg-slate-800/80 p-6 border border-slate-700">
-              <UIcon name="i-lucide-accessibility" class="size-8 text-emerald-400" aria-hidden="true" />
-              <h3 class="mt-4 text-lg font-bold text-white">Full Accessibility</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-300">
-                Equipped with wheelchair-accessible entrances, parking, restrooms, and seating for all attendees.
-              </p>
-              <span class="mt-3 block text-[11px] text-emerald-400">— Verified Venue Specification</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div v-for="(imgUrl, idx) in allImages.slice(0, 9)" :key="idx" class="aspect-4/3 rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 shadow-xs group">
+              <img 
+                :src="imgUrl" 
+                :alt="`${formattedTitle} photo ${idx + 1}`" 
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                @error="($event.target as HTMLElement).style.display = 'none'"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Reviews Section -->
-      <section id="reviews" class="scroll-mt-24 py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid items-start gap-12 lg:grid-cols-12">
-            <!-- Left: Overall Rating & Bar Chart -->
-            <div class="lg:col-span-4">
-              <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sticky top-28">
-                <h2 class="text-2xl font-bold text-slate-900">Selected Google Reviews</h2>
-                <div class="mt-4 flex items-baseline gap-3">
-                  <span class="text-5xl font-extrabold text-slate-900">{{ business.review_rating }}</span>
-                  <div>
-                    <div class="flex items-center text-amber-500" aria-label="Rated 4.5 out of 5 stars">
-                      <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                      <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                      <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                      <UIcon name="i-lucide-star" class="size-5 fill-current" aria-hidden="true" />
-                      <UIcon name="i-lucide-star-half" class="size-5 fill-current" aria-hidden="true" />
-                    </div>
-                    <p class="mt-1 text-xs text-slate-500">Based on {{ business.review_count }} total ratings</p>
-                  </div>
-                </div>
+      <!-- Why Choose Us / Supporting Points -->
+      <section class="py-20 bg-stone-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-400 text-xs font-semibold tracking-widest uppercase">Why Choose Us</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold tracking-tight">
+              Committed to Excellence & Care
+            </h2>
+            <p class="text-stone-300 text-pretty">
+              Backed by hundreds of verified reviews praising our dedication, hospitality, and value.
+            </p>
+          </div>
 
-                <!-- Breakdown Bars -->
-                <div class="mt-6 space-y-2.5">
-                  <div v-for="item in ratingDistribution" :key="item.star" class="flex items-center gap-3 text-xs">
-                    <span class="w-12 font-medium text-slate-600">{{ item.star }} stars</span>
-                    <div class="h-2.5 grow overflow-hidden rounded-full bg-slate-100">
-                      <div class="h-full rounded-full bg-amber-400" :style="{ width: `${item.percent}%` }" />
-                    </div>
-                    <span class="w-8 text-right font-medium text-slate-500">{{ item.count }}</span>
-                  </div>
-                </div>
-
-                <a
-                  :href="business.link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
-                >
-                  <span>Read all reviews on Google</span>
-                  <UIcon name="i-lucide-external-link" class="size-4" aria-hidden="true" />
-                </a>
-              </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-stone-800/80 p-8 rounded-2xl border border-stone-700 space-y-4">
+              <div class="text-amber-400 font-serif text-3xl font-bold">01</div>
+              <h3 class="text-xl font-serif font-bold text-white">Owner Attention</h3>
+              <p class="text-stone-300 text-sm leading-relaxed">
+                Reviewers frequently note the personal presence and dedication of management and ownership throughout events to ensure everything runs smoothly.
+              </p>
             </div>
 
-            <!-- Right: Review Cards List -->
-            <div class="lg:col-span-8 space-y-6">
-              <div
-                v-for="(rev, idx) in business.user_reviews"
-                :key="idx"
-                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md"
-              >
+            <div class="bg-stone-800/80 p-8 rounded-2xl border border-stone-700 space-y-4">
+              <div class="text-amber-400 font-serif text-3xl font-bold">02</div>
+              <h3 class="text-xl font-serif font-bold text-white">Abundant Quality Food</h3>
+              <p class="text-stone-300 text-sm leading-relaxed">
+                Our buffet service is commended for outstanding food quality, delicious taste, and generous quantities that consistently exceed guest expectations.
+              </p>
+            </div>
+
+            <div class="bg-stone-800/80 p-8 rounded-2xl border border-stone-700 space-y-4">
+              <div class="text-amber-400 font-serif text-3xl font-bold">03</div>
+              <h3 class="text-xl font-serif font-bold text-white">Professional Staff</h3>
+              <p class="text-stone-300 text-sm leading-relaxed">
+                Our service team is highly competent, humble, attentive, and cooperative, ensuring a completely stress-free celebration for you and your family.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mid-page CTA -->
+      <section class="py-16 bg-(--brand-soft) border-t border-b border-amber-200/50 text-center">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <h2 class="text-3xl font-serif font-bold text-stone-900">
+            Planning an upcoming wedding or special event?
+          </h2>
+          <p class="text-stone-700 max-w-xl mx-auto text-pretty">
+            Contact our management team today to check available dates, discuss custom arrangements, or schedule a venue visit.
+          </p>
+          <div class="flex flex-wrap justify-center gap-4 pt-2">
+            <UButton as="a" href="#contact" size="lg" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium px-8 py-3.5 rounded-full">
+              Get in Touch
+            </UButton>
+            <a v-if="formattedPhone" :href="`tel:${formattedPhone}`" class="inline-flex items-center gap-2 bg-white border border-stone-300 px-6 py-3.5 rounded-full font-medium text-stone-800 hover:bg-stone-50">
+              <UIcon name="i-lucide-phone" class="size-4 text-amber-700" />
+              <span>Call {{ formattedPhone }}</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Reviews Section -->
+      <section id="reviews" v-if="filteredReviews.length > 0" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Testimonials</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+              Selected Customer Reviews
+            </h2>
+            <p class="text-stone-600 text-pretty">
+              Read what guests have to say about their celebrations and experiences at {{ formattedTitle }}.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div v-for="(review, index) in filteredReviews" :key="index" class="bg-stone-50 p-8 rounded-2xl border border-stone-200 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
                 <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <img
-                      v-if="rev.ProfilePicture && !brokenImages[rev.ProfilePicture]"
-                      :src="rev.ProfilePicture"
-                      :alt="rev.Name"
-                      width="44"
-                      height="44"
-                      loading="lazy"
-                      decoding="async"
-                      referrerpolicy="no-referrer"
-                      class="size-11 rounded-full object-cover border border-slate-200"
-                      @error="handleImageError(rev.ProfilePicture)"
-                    >
-                    <div v-else class="flex size-11 items-center justify-center rounded-full bg-(--brand-soft) text-sm font-bold text-(--brand-ink)">
-                      {{ rev.Name.charAt(0).toUpperCase() }}
-                    </div>
-                    <div>
-                      <h3 class="text-base font-bold text-slate-900">{{ rev.Name }}</h3>
-                      <p class="text-xs text-slate-500">{{ formatReviewDate(rev.published_at) }}</p>
-                    </div>
+                  <div class="flex items-center text-amber-500">
+                    <UIcon v-for="s in review.rating" :key="s" name="i-lucide-star" class="size-4 fill-amber-500" />
                   </div>
-
-                  <!-- Stars -->
-                  <div class="flex text-amber-400">
-                    <UIcon v-for="s in rev.Rating" :key="s" name="i-lucide-star" class="size-4 fill-current" aria-hidden="true" />
-                  </div>
+                  <span class="text-xs text-stone-500 font-medium">{{ review.dateFormatted }}</span>
                 </div>
+                <p class="text-stone-700 text-sm leading-relaxed italic">
+                  "{{ review.displayText }}"
+                </p>
+              </div>
 
-                <div class="mt-4">
-                  <p
-                    class="text-sm leading-relaxed text-slate-700 whitespace-pre-line"
-                    :class="!expandedReviews[idx] ? 'line-clamp-4' : ''"
-                  >
-                    {{ rev.text_original || rev.Description }}
-                  </p>
-                  <button
-                    v-if="(rev.text_original || rev.Description).length > 250"
-                    type="button"
-                    class="mt-2 text-xs font-bold text-(--brand-ink) hover:underline focus-visible:outline-hidden"
-                    @click="toggleReviewExpand(idx)"
-                  >
-                    {{ expandedReviews[idx] ? 'Show less' : 'Read full review' }}
-                  </button>
+              <div class="flex items-center gap-3 pt-4 border-t border-stone-200/60">
+                <div class="size-10 rounded-full bg-amber-100 flex items-center justify-center font-bold text-amber-900 overflow-hidden shrink-0">
+                  <img v-if="review.ProfilePicture" :src="review.ProfilePicture" :alt="review.cleanName" referrerpolicy="no-referrer" class="w-full h-full object-cover" @error="($event.target as HTMLElement).style.display = 'none'" />
+                  <span v-else>{{ review.cleanName.charAt(0).toUpperCase() }}</span>
+                </div>
+                <div>
+                  <div class="font-semibold text-stone-900 text-sm">{{ review.cleanName }}</div>
+                  <div class="text-xs text-stone-500">Verified Google Reviewer</div>
                 </div>
               </div>
             </div>
@@ -875,221 +751,311 @@ useSchemaOrg([
       </section>
 
       <!-- Opening Hours Section -->
-      <section id="hours" class="scroll-mt-24 bg-slate-100/60 py-16 sm:py-24">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div class="text-center">
-            <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Operating Schedule
+      <section id="hours" v-if="b?.open_hours" class="py-20 bg-stone-50 border-t border-stone-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Schedule</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+              Opening Hours
             </h2>
-            <p class="mt-2 text-base text-slate-600">
-              Elegance Marquee opens daily to facilitate event management and client site visits.
+            <p class="text-stone-600 text-pretty">
+              We are available throughout the week to coordinate your bookings and events.
             </p>
           </div>
 
-          <div class="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div class="divide-y divide-slate-100">
-              <div
-                v-for="(ranges, day) in business.open_hours"
-                :key="day"
-                class="flex items-center justify-between px-6 py-4 transition-colors"
-                :class="todayDayName === day ? 'bg-(--brand-soft)/70 font-semibold text-(--brand-ink)' : 'hover:bg-slate-50'"
-              >
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-medium text-slate-900">{{ day }}</span>
-                  <span v-if="todayDayName === day" class="rounded-full bg-(--brand) px-2 py-0.5 text-[10px] font-bold text-white">
-                    Today
-                  </span>
-                </div>
-                <div class="text-sm text-slate-700">
-                  <span v-for="(r, i) in ranges" :key="i">{{ r }}</span>
-                </div>
-              </div>
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden max-w-xl mx-auto">
+            <div 
+              v-for="(times, day) in b.open_hours" 
+              :key="day"
+              :class="['px-6 py-4 flex items-center justify-between border-b border-stone-100 last:border-b-0 text-sm', day === todayDayName ? 'bg-amber-50/70 font-semibold text-amber-900' : 'text-stone-700']"
+            >
+              <span class="flex items-center gap-2">
+                {{ day }}
+                <span v-if="day === todayDayName" class="text-xs px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-normal">Today</span>
+              </span>
+              <span class="font-medium">
+                {{ Array.isArray(times) ? times.join(', ') : times }}
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Visit Us / Map Section -->
-      <section id="visit" class="scroll-mt-24 py-16 sm:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid items-center gap-12 lg:grid-cols-12">
-            <!-- Left Info -->
-            <div class="lg:col-span-5">
-              <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                Location &amp; Access
+      <!-- Location Section -->
+      <section v-if="formattedAddress" class="py-20 bg-white border-t border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+              <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Location & Map</span>
+              <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+                Visit Our Venue
               </h2>
-              <p class="mt-4 text-base text-slate-600">
-                Conveniently situated along the Service Road West of Islamabad Expressway, offering smooth access for guests traveling from all parts of the twin cities.
+              <p class="text-stone-600 leading-relaxed text-pretty">
+                Conveniently located with easy accessibility for all your guests and visitors.
               </p>
 
-              <dl class="mt-8 space-y-6">
+              <div class="space-y-4 pt-2">
                 <div class="flex items-start gap-4">
-                  <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                    <UIcon name="i-lucide-map-pin" class="size-5" aria-hidden="true" />
+                  <div class="size-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0 mt-1">
+                    <UIcon name="i-lucide-map-pin" class="size-5" />
                   </div>
                   <div>
-                    <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Full Address</dt>
-                    <dd class="mt-1 text-sm font-semibold text-slate-900 leading-normal">{{ fullAddress }}</dd>
+                    <div class="font-semibold text-stone-900">Address</div>
+                    <div class="text-stone-600 text-sm mt-0.5">{{ formattedAddress }}</div>
                   </div>
                 </div>
 
-                <div class="flex items-start gap-4">
-                  <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                    <UIcon name="i-lucide-phone" class="size-5" aria-hidden="true" />
+                <div v-if="formattedPhone" class="flex items-start gap-4">
+                  <div class="size-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0 mt-1">
+                    <UIcon name="i-lucide-phone" class="size-5" />
                   </div>
                   <div>
-                    <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Direct Contact</dt>
-                    <dd class="mt-1 text-sm font-semibold text-slate-900">
-                      <a :href="cleanPhoneTel" class="hover:underline">{{ business.phone }}</a>
-                    </dd>
+                    <div class="font-semibold text-stone-900">Phone</div>
+                    <a :href="`tel:${formattedPhone}`" class="text-amber-800 text-sm mt-0.5 hover:underline inline-block">{{ formattedPhone }}</a>
                   </div>
                 </div>
-              </dl>
+              </div>
 
-              <div class="mt-8 flex flex-wrap gap-4">
-                <a
-                  :href="googleMapsDirectionsUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 rounded-xl bg-(--brand) px-5 py-3 text-sm font-bold text-white shadow-xs hover:bg-(--brand-dark) transition-colors"
-                >
-                  <UIcon name="i-lucide-navigation" class="size-4" aria-hidden="true" />
+              <div class="pt-4">
+                <UButton as="a" :href="mapDirectionsUrl" target="_blank" rel="noopener noreferrer" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium px-6 py-3 rounded-full inline-flex items-center gap-2">
+                  <UIcon name="i-lucide-navigation" class="size-4" />
                   <span>Get Directions</span>
-                </a>
-                <a
-                  :href="business.link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition-colors"
-                >
-                  <UIcon name="i-lucide-map" class="size-4" aria-hidden="true" />
-                  <span>View on Google Maps</span>
-                </a>
+                </UButton>
               </div>
             </div>
 
-            <!-- Right Embedded Map -->
-            <div class="lg:col-span-7">
-              <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-md aspect-16/10">
-                <iframe
-                  v-if="mapEmbedSrc"
-                  :src="mapEmbedSrc"
-                  width="100%"
-                  height="100%"
-                  style="border:0;"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  :title="`Map showing location of ${business.title}`"
-                  class="size-full"
-                />
-                <div v-else class="flex size-full flex-col items-center justify-center p-8 text-center text-slate-500">
-                  <UIcon name="i-lucide-map-pin-off" class="size-12" aria-hidden="true" />
-                  <p class="mt-2 text-sm">Map preview unavailable</p>
-                </div>
-              </div>
+            <div v-if="mapEmbedUrl" class="h-96 rounded-3xl overflow-hidden border border-stone-200 shadow-md bg-stone-100">
+              <iframe 
+                :src="mapEmbedUrl" 
+                width="100%" 
+                height="100%" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Venue Location Map"
+              ></iframe>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Contact Banner -->
-      <section id="contact" class="scroll-mt-24 bg-(--brand-soft) py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Plan Your Special Event Today
-          </h2>
-          <p class="mx-auto mt-3 max-w-xl text-base text-slate-700 sm:text-lg">
-            Connect directly with venue management to check hall availability, discuss buffet menus, or schedule an in-person tour.
-          </p>
+      <!-- Frequently Asked Questions -->
+      <section v-if="faqItems.length > 0" class="py-20 bg-stone-50 border-t border-stone-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">FAQ</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+              Frequently Asked Questions
+            </h2>
+            <p class="text-stone-600 text-pretty">
+              Find quick answers to common questions regarding our venue and services.
+            </p>
+          </div>
 
-          <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a
-              :href="cleanPhoneTel"
-              class="inline-flex items-center gap-3 rounded-xl bg-(--brand) px-8 py-4 text-lg font-bold text-white shadow-md transition-all hover:bg-(--brand-dark) focus-visible:ring-2 focus-visible:ring-(--brand) focus-visible:ring-offset-2 focus-visible:outline-hidden active:scale-[0.98]"
-            >
-              <UIcon name="i-lucide-phone" class="size-6 shrink-0" aria-hidden="true" />
-              <span>Call {{ business.phone }}</span>
-            </a>
+          <div class="space-y-4">
+            <details v-for="(faq, idx) in faqItems" :key="idx" class="group bg-white rounded-2xl border border-stone-200 p-6 shadow-xs">
+              <summary class="flex justify-between items-center font-semibold text-stone-900 cursor-pointer list-none select-none">
+                <span class="text-lg">{{ faq.q }}</span>
+                <span class="transition-transform duration-200 group-open:rotate-180 text-amber-700">
+                  <UIcon name="i-lucide-chevron-down" class="size-5" />
+                </span>
+              </summary>
+              <p class="mt-4 text-stone-600 text-sm leading-relaxed">
+                {{ faq.a }}
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
 
-            <a
-              :href="googleMapsDirectionsUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-3 rounded-xl border border-slate-300 bg-white px-8 py-4 text-lg font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50"
-            >
-              <UIcon name="i-lucide-navigation" class="size-6 shrink-0 text-(--brand-ink)" aria-hidden="true" />
-              <span>Get Directions</span>
-            </a>
+      <!-- Contact Section & Form -->
+      <section id="contact" class="py-20 lg:py-28 bg-white border-t border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <!-- Contact Info Column -->
+            <div class="space-y-8">
+              <div class="space-y-4">
+                <span class="text-amber-800 text-xs font-semibold tracking-widest uppercase">Get in Touch</span>
+                <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
+                  Let's Discuss Your Event
+                </h2>
+                <p class="text-stone-600 leading-relaxed text-pretty">
+                  Reach out to our management team with any questions, availability inquiries, or to book a consultation for your upcoming celebration.
+                </p>
+              </div>
+
+              <div class="space-y-6 pt-2">
+                <div v-if="formattedPhone" class="flex items-center gap-4">
+                  <div class="size-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                    <UIcon name="i-lucide-phone" class="size-6" />
+                  </div>
+                  <div>
+                    <div class="text-xs uppercase font-medium text-stone-500 tracking-wider">Phone</div>
+                    <a :href="`tel:${formattedPhone}`" class="font-semibold text-stone-900 hover:text-amber-700 text-lg">{{ formattedPhone }}</a>
+                  </div>
+                </div>
+
+                <div v-if="formattedAddress" class="flex items-center gap-4">
+                  <div class="size-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                    <UIcon name="i-lucide-map-pin" class="size-6" />
+                  </div>
+                  <div>
+                    <div class="text-xs uppercase font-medium text-stone-500 tracking-wider">Location</div>
+                    <div class="font-semibold text-stone-900">{{ formattedAddress }}</div>
+                  </div>
+                </div>
+
+                <div v-if="b?.owner?.name" class="flex items-center gap-4">
+                  <div class="size-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-800 shrink-0">
+                    <UIcon name="i-lucide-user-check" class="size-6" />
+                  </div>
+                  <div>
+                    <div class="text-xs uppercase font-medium text-stone-500 tracking-wider">Management</div>
+                    <div class="font-semibold text-stone-900">Dedicated Event Management & Ownership</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact Form Column -->
+            <div class="bg-stone-50 p-8 sm:p-10 rounded-3xl border border-stone-200 shadow-sm">
+              <h3 class="text-2xl font-serif font-bold text-stone-900 mb-2">Send an Enquiry</h3>
+              <p class="text-stone-600 text-sm mb-6">Fill out the form below and your email app will open with your message ready to send.</p>
+
+              <form @submit.prevent="handleContactSubmit" class="space-y-5" novalidate>
+                <!-- Honeypot -->
+                <div class="hidden" aria-hidden="true">
+                  <label for="website-field">Website</label>
+                  <input type="text" id="website-field" v-model="contactForm.website" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div>
+                  <label for="contact-name" class="block text-xs uppercase font-semibold text-stone-700 tracking-wider mb-1.5">Your Name *</label>
+                  <input 
+                    id="contact-name"
+                    type="text" 
+                    v-model="contactForm.name" 
+                    required 
+                    maxlength="100"
+                    autocomplete="name"
+                    placeholder="Enter your name" 
+                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-600 focus:border-transparent text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-email" class="block text-xs uppercase font-semibold text-stone-700 tracking-wider mb-1.5">Email Address *</label>
+                  <input 
+                    id="contact-email"
+                    type="email" 
+                    v-model="contactForm.email" 
+                    required 
+                    maxlength="254"
+                    autocomplete="email"
+                    placeholder="you@example.com" 
+                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-600 focus:border-transparent text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-phone" class="block text-xs uppercase font-semibold text-stone-700 tracking-wider mb-1.5">Phone Number (Optional)</label>
+                  <input 
+                    id="contact-phone"
+                    type="tel" 
+                    v-model="contactForm.phone" 
+                    maxlength="30"
+                    autocomplete="tel"
+                    placeholder="+92 ..." 
+                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-600 focus:border-transparent text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-message" class="block text-xs uppercase font-semibold text-stone-700 tracking-wider mb-1.5">Message / Event Details *</label>
+                  <textarea 
+                    id="contact-message"
+                    v-model="contactForm.message" 
+                    required 
+                    maxlength="2000"
+                    rows="4"
+                    placeholder="Tell us about your event date, expected guest count, and requirements..." 
+                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-600 focus:border-transparent text-sm resize-none"
+                  ></textarea>
+                </div>
+
+                <!-- Feedback States -->
+                <div v-if="formStatus === 'error'" aria-live="polite" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">
+                  {{ formErrorMessage }}
+                </div>
+
+                <div v-if="formStatus === 'success'" aria-live="polite" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                  Your email application should have opened with your message. If it did not, please contact us directly at <span class="font-semibold">{{ formattedPhone || 'our phone number' }}</span>.
+                </div>
+
+                <button 
+                  type="submit" 
+                  class="w-full h-12 bg-(--brand) hover:bg-(--brand-dark) text-white font-medium rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                  <span>Send Enquiry</span>
+                  <UIcon name="i-lucide-send" class="size-4" />
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-200 bg-white py-12 text-slate-600">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <!-- Col 1: Identity -->
-          <div>
-            <span class="text-lg font-bold text-slate-900">{{ business.title }}</span>
-            <p class="mt-2 text-xs leading-relaxed text-slate-500">
-              Wedding venue in Islamabad, Pakistan. Offering dedicated hall management for wedding functions, Nikkah, Barat, and community banquets.
+    <footer class="bg-stone-900 text-stone-400 py-16 border-t border-stone-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-stone-800">
+          <div class="space-y-4 md:col-span-2">
+            <div class="text-xl font-serif font-bold text-white">{{ formattedTitle }}</div>
+            <p class="text-sm text-stone-400 max-w-sm text-pretty">
+              A premier celebration and event venue in {{ businessCity }} dedicated to exceptional hospitality and memorable experiences.
             </p>
           </div>
 
-          <!-- Col 2: Navigation -->
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Navigation</h3>
-            <ul class="mt-3 space-y-2 text-sm">
-              <li><a href="#about" class="hover:text-(--brand-ink)">About Venue</a></li>
-              <li><a href="#offerings" class="hover:text-(--brand-ink)">Event Services</a></li>
-              <li><a href="#gallery" class="hover:text-(--brand-ink)">Guest Photos</a></li>
-              <li><a href="#reviews" class="hover:text-(--brand-ink)">Customer Reviews</a></li>
-              <li><a href="#hours" class="hover:text-(--brand-ink)">Opening Schedule</a></li>
+          <div class="space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-white">Quick Links</div>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#about" class="hover:text-white transition-colors">About</a></li>
+              <li><a href="#highlights" class="hover:text-white transition-colors">Highlights</a></li>
+              <li><a href="#gallery" v-if="allImages.length >= 3" class="hover:text-white transition-colors">Gallery</a></li>
+              <li><a href="#reviews" v-if="filteredReviews.length > 0" class="hover:text-white transition-colors">Reviews</a></li>
+              <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
             </ul>
           </div>
 
-          <!-- Col 3: Contact & Hours -->
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Contact &amp; Hours</h3>
-            <ul class="mt-3 space-y-2 text-sm">
-              <li class="flex items-center gap-2">
-                <UIcon name="i-lucide-phone" class="size-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <a :href="cleanPhoneTel" class="hover:underline">{{ business.phone }}</a>
-              </li>
-              <li class="flex items-center gap-2">
-                <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <span>10:00 AM – 11:00 PM Daily</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <UIcon name="i-lucide-map-pin" class="size-4 shrink-0 text-slate-400 mt-0.5" aria-hidden="true" />
-                <span class="text-xs text-slate-500">{{ fullAddress }}</span>
-              </li>
+          <div class="space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-white">Contact Info</div>
+            <ul class="space-y-2 text-sm">
+              <li v-if="formattedPhone">Phone: <a :href="`tel:${formattedPhone}`" class="text-white hover:underline">{{ formattedPhone }}</a></li>
+              <li v-if="formattedAddress">Location: {{ formattedAddress }}</li>
             </ul>
-          </div>
-
-          <!-- Col 4: Map Link -->
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Find Us Online</h3>
-            <p class="mt-2 text-xs text-slate-500">
-              Verified local business profile on Google Maps with 960+ guest reviews.
-            </p>
-            <a
-              :href="business.link"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-4 inline-flex items-center gap-2 text-xs font-bold text-(--brand-ink) hover:underline"
-            >
-              <span>View Google Maps Listing</span>
-              <UIcon name="i-lucide-arrow-right" class="size-4" aria-hidden="true" />
-            </a>
           </div>
         </div>
 
-        <div class="mt-12 border-t border-slate-100 pt-6 text-center text-xs text-slate-400">
-          <p>© {{ new Date().getFullYear() }} {{ business.title }}. All rights reserved.</p>
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+          <div>© {{ new Date().getFullYear() }} {{ formattedTitle }}. All rights reserved.</div>
+          <div class="flex items-center gap-4">
+            <a href="#hero" class="hover:text-stone-400">Back to top ↑</a>
+          </div>
         </div>
       </div>
     </footer>
+
+    <!-- Mobile Sticky Action Bar -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-lg">
+      <a v-if="formattedPhone" :href="`tel:${formattedPhone}`" class="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-stone-100 text-stone-900 font-medium text-sm">
+        <UIcon name="i-lucide-phone" class="size-4 text-amber-700" />
+        <span>Call Now</span>
+      </a>
+      <a href="#contact" class="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-(--brand) text-white font-medium text-sm shadow-xs">
+        <UIcon name="i-lucide-calendar" class="size-4" />
+        <span>Enquire</span>
+      </a>
+    </div>
   </div>
 </template>
